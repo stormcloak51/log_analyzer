@@ -1,0 +1,21 @@
+2026-10-15 08:00:00 [INFO] System boot completed. Version 2.4.1
+2026-10-15 08:00:02 [DEBUG] Initializing network interfaces: eth0, lo
+2026-10-15 08:01:10 [INFO] User authentication service started on port 8081
+2026-10-15 08:05:22 [WARNING] High memory usage: 82% threshold exceeded
+2026-10-15 08:07:44 [INFO] Database connection pool initialized with 20 connections
+2026-10-15 08:10:15 [ERROR] Connection timeout to database after 30000ms
+2026-10-15 08:10:16 [INFO] Retrying connection to database replica (attempt 1)
+2026-10-15 08:10:18 [INFO] Successfully connected to database replica
+2026-10-15 08:15:30 [WARNING] Disk space on /var/log is below 15%
+2026-10-15 08:22:01 [INFO] User 'admin' logged in from 192.168.1.100
+2026-10-15 08:25:40 [ERROR] Connection timeout to database after 30000ms
+2026-10-15 08:30:12 [ERROR] Failed to write file: /var/log/audit.log (Permission denied)
+2026-10-15 08:35:00 [DEBUG] Health check ping received from load balancer
+2026-10-15 08:40:11 [WARNING] High memory usage: 89% threshold exceeded
+2026-10-15 08:45:00 [CRITICAL] Out of memory: killed process 4182 (worker-pool)
+2026-10-15 08:45:05 [INFO] Restarting worker-pool process
+2026-10-15 08:50:00 [ERROR] Connection timeout to database after 30000ms
+2026-10-15 08:55:12 [INFO] Backup job started for catalog
+2026-10-15 09:00:00 [INFO] Backup job completed successfully (size: 450MB)
+=== MALFORMED LOG LINE FOR ROBUSTNESS TEST ===
+2026-10-15 09:05:00 [WARNING] Disk space on /var/log is below 10%
