@@ -1,14 +1,17 @@
 """Модуль синтаксического анализа (парсинга) лог-файлов.
 
-Реализует потоковое чтение и разбор строк лога с помощью регулярных выражений,
+Осуществляет потоковое чтение и разбор строк лога с помощью регулярных выражений,
 создание объектов LogEntry и обработку ошибок ввода-вывода.
 """
+
+from __future__ import annotations
 
 import logging
 import os
 import re
+from collections.abc import Iterator
 from datetime import datetime
-from typing import Iterator, List, Optional, Pattern
+from re import Pattern
 
 from log_analyzer.exceptions import (
     LogFileNotFoundError,
@@ -37,7 +40,7 @@ ALT_LOG_PATTERN = re.compile(
 class LogParser:
     """Класс для разбора лог-файлов и текстовых потоков логов."""
 
-    def __init__(self, pattern: Optional[Pattern[str]] = None) -> None:
+    def __init__(self, pattern: Pattern[str] | None = None) -> None:
         """Инициализирует парсер логов.
 
         Args:
@@ -45,7 +48,7 @@ class LogParser:
         """
         self.pattern = pattern or DEFAULT_LOG_PATTERN
 
-    def parse_line(self, line: str, line_number: int = 0) -> Optional[LogEntry]:
+    def parse_line(self, line: str, line_number: int = 0) -> LogEntry | None:
         """Разбирает одну строку лога.
 
         Args:
@@ -65,7 +68,9 @@ class LogParser:
             match = ALT_LOG_PATTERN.match(stripped_line)
 
         if not match:
-            logger.debug("Строка %d не соответствует шаблону: %s", line_number, stripped_line)
+            logger.debug(
+                "Строка %d не соответствует шаблону: %s", line_number, stripped_line
+            )
             return None
 
         groups = match.groupdict()
@@ -73,7 +78,7 @@ class LogParser:
         raw_level = groups.get("level", "UNKNOWN").upper()
         raw_message = groups.get("message", "").strip()
 
-        parsed_ts: Optional[datetime] = None
+        parsed_ts: datetime | None = None
         if raw_ts:
             clean_ts = raw_ts.replace("T", " ")
             if "." in clean_ts:
@@ -81,7 +86,9 @@ class LogParser:
             try:
                 parsed_ts = datetime.strptime(clean_ts, "%Y-%m-%d %H:%M:%S")
             except ValueError:
-                logger.debug("Не удалось разобрать дату '%s' в строке %d", raw_ts, line_number)
+                logger.debug(
+                    "Не удалось разобрать дату '%s' в строке %d", raw_ts, line_number
+                )
 
         return LogEntry(
             timestamp=parsed_ts,
@@ -116,9 +123,11 @@ class LogParser:
                     if entry is not None:
                         yield entry
         except OSError as exc:
-            raise LogFileReadError(f"Ошибка при чтении файла {file_path}: {exc}") from exc
+            raise LogFileReadError(
+                f"Ошибка при чтении файла {file_path}: {exc}"
+            ) from exc
 
-    def parse_file(self, file_path: str) -> List[LogEntry]:
+    def parse_file(self, file_path: str) -> list[LogEntry]:
         """Считывает и парсит весь файл логов в список объектов LogEntry.
 
         Args:
@@ -130,7 +139,7 @@ class LogParser:
         return list(self.stream_file(file_path))
 
 
-def parse_log_file(file_path: str) -> List[LogEntry]:
+def parse_log_file(file_path: str) -> list[LogEntry]:
     """Функция обратной совместимости для разбора лог-файла.
 
     Args:

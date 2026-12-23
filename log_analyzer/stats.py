@@ -5,24 +5,27 @@
 а также определение временных рамок исследуемого периода.
 """
 
+from __future__ import annotations
+
 from collections import Counter
-from typing import Any, Iterable, List, Tuple, Union
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any
 
 from log_analyzer.models import LogEntry, LogStats
 
 
+@dataclass
 class StatsCalculator:
-    """Класс для агрегации и вычисления аналитических метрик лог-файла."""
+    """Класс для агрегации и вычисления аналитических метрик лог-файла.
 
-    def __init__(self, top_limit: int = 5) -> None:
-        """Инициализирует калькулятор статистики.
+    Args:
+        top_limit: Максимальное количество элементов в топе частых ошибок и предупреждений.
+    """
 
-        Args:
-            top_limit: Максимальное количество элементов в топе частых ошибок и предупреждений.
-        """
-        self.top_limit = top_limit
+    top_limit: int = 5
 
-    def calculate(self, entries: Iterable[Union[LogEntry, dict[str, Any]]]) -> LogStats:
+    def calculate(self, entries: Iterable[LogEntry | dict[str, Any]]) -> LogStats:
         """Вычисляет сводную статистику по переданным записям лога.
 
         Поддерживает как объекты LogEntry, так и стандартные словари (dict).
@@ -34,9 +37,9 @@ class StatsCalculator:
             Экземпляр LogStats с рассчитанными метриками.
         """
         levels_counter: Counter[str] = Counter()
-        error_messages: List[str] = []
-        warning_messages: List[str] = []
-        timestamps: List[str] = []
+        error_messages: list[str] = []
+        warning_messages: list[str] = []
+        timestamps: list[str] = []
 
         total_count = 0
         parsed_count = 0
@@ -75,8 +78,12 @@ class StatsCalculator:
                 percentages[lvl] = round((count / parsed_count) * 100.0, 2)
 
         # Вычисление наиболее частых сообщений
-        top_errs: List[Tuple[str, int]] = Counter(error_messages).most_common(self.top_limit)
-        top_warns: List[Tuple[str, int]] = Counter(warning_messages).most_common(self.top_limit)
+        top_errs: list[tuple[str, int]] = Counter(error_messages).most_common(
+            self.top_limit
+        )
+        top_warns: list[tuple[str, int]] = Counter(warning_messages).most_common(
+            self.top_limit
+        )
 
         first_ts = timestamps[0] if timestamps else None
         last_ts = timestamps[-1] if timestamps else None
@@ -96,7 +103,7 @@ class StatsCalculator:
 
 
 def calculate_stats(
-    log_entries: Iterable[Union[LogEntry, dict[str, Any]]],
+    log_entries: Iterable[LogEntry | dict[str, Any]],
     top_limit: int = 5,
 ) -> LogStats:
     """Функция обратной совместимости для расчета статистики по записям лога.

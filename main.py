@@ -1,14 +1,15 @@
-"""Главная точка входа для консольного приложения анализатора лог-файлов.
+"""Главная точка входа для консольного анализатора лог-файлов.
 
 Поддерживает работу как в режиме командной строки (CLI) с флагами и аргументами,
 так и в интерактивном консольном меню.
 """
 
+from __future__ import annotations
+
 import argparse
 import logging
 import sys
 from datetime import datetime
-from typing import List, Optional
 
 from log_analyzer.exceptions import (
     FilterValidationError,
@@ -18,16 +19,15 @@ from log_analyzer.exceptions import (
     ReportExportError,
 )
 from log_analyzer.filters import LogFilter
-from log_analyzer.models import LogEntry, LogStats
+from log_analyzer.models import LogEntry
 from log_analyzer.parser import LogParser
 from log_analyzer.reporter import ReportGenerator
 from log_analyzer.stats import StatsCalculator
 
-__version__ = "1.0.0"
 logger = logging.getLogger("log_analyzer")
 
 
-def parse_date_arg(date_str: Optional[str]) -> Optional[datetime]:
+def parse_date_arg(date_str: str | None) -> datetime | None:
     """Преобразует строку в объект datetime с поддержкой нескольких форматов."""
     if not date_str:
         return None
@@ -45,13 +45,13 @@ def parse_date_arg(date_str: Optional[str]) -> Optional[datetime]:
 def run_interactive_mode() -> None:
     """Запускает интерактивное меню пользователя в консоли."""
     print("=" * 60)
-    print("      ИНТЕРАКТИВНЫЙ АНАЛИЗАТОР ЛОГ-ФАЙЛОВ (v1.0.0)      ")
+    print("          ИНТЕРАКТИВНЫЙ АНАЛИЗАТОР ЛОГ-ФАЙЛОВ          ")
     print("=" * 60)
 
-    current_file: Optional[str] = None
-    all_entries: List[LogEntry] = []
-    filtered_entries: List[LogEntry] = []
-    active_filter: Optional[LogFilter] = None
+    current_file: str | None = None
+    all_entries: list[LogEntry] = []
+    filtered_entries: list[LogEntry] = []
+    active_filter: LogFilter | None = None
     parser = LogParser()
     stats_calc = StatsCalculator()
     reporter = ReportGenerator()
@@ -59,7 +59,9 @@ def run_interactive_mode() -> None:
     while True:
         print("\n--- ГЛАВНОЕ МЕНЮ ---")
         if current_file:
-            print(f"Текущий файл: {current_file} (Загружено записей: {len(all_entries)}, отобрано: {len(filtered_entries)})")
+            print(
+                f"Текущий файл: {current_file} (Загружено записей: {len(all_entries)}, отобрано: {len(filtered_entries)})"
+            )
         else:
             print("Файл логов еще не выбран.")
 
@@ -102,19 +104,29 @@ def run_interactive_mode() -> None:
             if not current_file:
                 print("Сначала загрузите файл логов (пункт 1).")
                 continue
-            lvl_input = input("Уровни логирования через запятую (например, ERROR, WARNING) или Enter: ").strip()
-            levels = [lvl.strip() for lvl in lvl_input.split(",") if lvl.strip()] or None
+            lvl_input = input(
+                "Уровни логирования через запятую (например, ERROR, WARNING) или Enter: "
+            ).strip()
+            levels = [
+                lvl.strip() for lvl in lvl_input.split(",") if lvl.strip()
+            ] or None
 
-            start_str = input("Начальная дата (YYYY-MM-DD [HH:MM:SS]) или Enter: ").strip()
+            start_str = input(
+                "Начальная дата (YYYY-MM-DD [HH:MM:SS]) или Enter: "
+            ).strip()
             end_str = input("Конечная дата (YYYY-MM-DD [HH:MM:SS]) или Enter: ").strip()
             kw = input("Ключевое слово в сообщении или Enter: ").strip() or None
 
             try:
                 start_dt = parse_date_arg(start_str) if start_str else None
                 end_dt = parse_date_arg(end_str) if end_str else None
-                active_filter = LogFilter(levels=levels, start_date=start_dt, end_date=end_dt, keyword=kw)
+                active_filter = LogFilter(
+                    levels=levels, start_date=start_dt, end_date=end_dt, keyword=kw
+                )
                 filtered_entries = active_filter.filter_list(all_entries)
-                print(f"Фильтр применен! Отобрано {len(filtered_entries)} из {len(all_entries)} записей.")
+                print(
+                    f"Фильтр применен! Отобрано {len(filtered_entries)} из {len(all_entries)} записей."
+                )
             except FilterValidationError as err:
                 print(f"Ошибка параметров фильтрации: {err}")
 
@@ -136,11 +148,18 @@ def run_interactive_mode() -> None:
             if not current_file:
                 print("Сначала загрузите файл логов (пункт 1).")
                 continue
-            out_path = input("Введите путь для сохранения отчета (например, report.json): ").strip()
+            out_path = input(
+                "Введите путь для сохранения отчета (например, report.json): "
+            ).strip()
             if not out_path:
                 print("Путь не указан.")
                 continue
-            fmt = input("Формат отчета (txt, json, csv, md) [по умолчанию: txt]: ").strip().lower() or "txt"
+            fmt = (
+                input("Формат отчета (txt, json, csv, md) [по умолчанию: txt]: ")
+                .strip()
+                .lower()
+                or "txt"
+            )
             stats = stats_calc.calculate(filtered_entries)
             try:
                 reporter.export(stats, out_path, format_type=fmt)
@@ -154,7 +173,9 @@ def run_interactive_mode() -> None:
                 continue
             active_filter = None
             filtered_entries = list(all_entries)
-            print(f"Фильтры сброшены. Отображаются все {len(filtered_entries)} записей.")
+            print(
+                f"Фильтры сброшены. Отображаются все {len(filtered_entries)} записей."
+            )
 
         else:
             print("Неверный ввод. Пожалуйста, выберите номер от 0 до 6.")
@@ -213,11 +234,6 @@ def create_cli_parser() -> argparse.ArgumentParser:
         "--verbose",
         action="store_true",
         help="Включить подробный вывод отладочных сообщений.",
-    )
-    parser.add_argument(
-        "--version",
-        action="version",
-        version=f"%(prog)s {__version__}",
     )
     return parser
 

@@ -8,11 +8,13 @@
 - Документ Markdown (.md)
 """
 
+from __future__ import annotations
+
 import csv
 import io
 import json
 import os
-from typing import Any, Union
+from typing import Any
 
 from log_analyzer.exceptions import ReportExportError
 from log_analyzer.models import LogStats
@@ -22,7 +24,7 @@ class ReportGenerator:
     """Генератор отчетов по аналитике лог-файлов."""
 
     @staticmethod
-    def _normalize_stats(stats: Union[LogStats, dict[str, Any]]) -> LogStats:
+    def _normalize_stats(stats: LogStats | dict[str, Any]) -> LogStats:
         """Приводит входные данные к объекту LogStats."""
         if isinstance(stats, LogStats):
             return stats
@@ -44,7 +46,7 @@ class ReportGenerator:
             top_errors=[(msg, errors.count(msg)) for msg in set(errors)][:5],
         )
 
-    def to_terminal(self, stats: Union[LogStats, dict[str, Any]]) -> str:
+    def to_terminal(self, stats: LogStats | dict[str, Any]) -> str:
         """Формирует текстовое представление отчета для вывода в консоль."""
         s = self._normalize_stats(stats)
         lines = [
@@ -97,12 +99,12 @@ class ReportGenerator:
         lines.append("=" * 50)
         return "\n".join(lines)
 
-    def to_json(self, stats: Union[LogStats, dict[str, Any]], indent: int = 2) -> str:
+    def to_json(self, stats: LogStats | dict[str, Any], indent: int = 2) -> str:
         """Сериализует статистику в формат JSON."""
         s = self._normalize_stats(stats)
         return json.dumps(s.to_dict(), ensure_ascii=False, indent=indent)
 
-    def to_csv(self, stats: Union[LogStats, dict[str, Any]]) -> str:
+    def to_csv(self, stats: LogStats | dict[str, Any]) -> str:
         """Формирует отчет в формате CSV."""
         s = self._normalize_stats(stats)
         output = io.StringIO()
@@ -127,7 +129,7 @@ class ReportGenerator:
 
         return output.getvalue()
 
-    def to_markdown(self, stats: Union[LogStats, dict[str, Any]]) -> str:
+    def to_markdown(self, stats: LogStats | dict[str, Any]) -> str:
         """Формирует отчет в формате разметки Markdown."""
         s = self._normalize_stats(stats)
         lines = [
@@ -181,7 +183,7 @@ class ReportGenerator:
 
     def export(
         self,
-        stats: Union[LogStats, dict[str, Any]],
+        stats: LogStats | dict[str, Any],
         file_path: str,
         format_type: str = "txt",
     ) -> None:
@@ -220,14 +222,14 @@ class ReportGenerator:
             raise ReportExportError(f"Не удалось записать отчет в {file_path}: {exc}") from exc
 
 
-def print_report(stats: Union[LogStats, dict[str, Any]]) -> None:
+def print_report(stats: LogStats | dict[str, Any]) -> None:
     """Функция обратной совместимости для вывода отчета в консоль."""
     generator = ReportGenerator()
     print(generator.to_terminal(stats))
 
 
 def export_report(
-    stats: Union[LogStats, dict[str, Any]],
+    stats: LogStats | dict[str, Any],
     file_path: str,
     format_type: str = "txt",
 ) -> None:

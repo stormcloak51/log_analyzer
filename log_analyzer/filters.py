@@ -4,8 +4,10 @@
 диапазону дат и времени, а также по ключевым словам или регулярным выражениям.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Iterator
 from datetime import datetime
-from typing import Iterable, Iterator, List, Optional, Set
 
 from log_analyzer.exceptions import FilterValidationError
 from log_analyzer.models import LogEntry
@@ -16,10 +18,10 @@ class LogFilter:
 
     def __init__(
         self,
-        levels: Optional[Iterable[str]] = None,
-        start_date: Optional[datetime] = None,
-        end_date: Optional[datetime] = None,
-        keyword: Optional[str] = None,
+        levels: Iterable[str] | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        keyword: str | None = None,
     ) -> None:
         """Инициализирует фильтр логов.
 
@@ -27,7 +29,7 @@ class LogFilter:
             levels: Допустимые уровни логирования (например: ['ERROR', 'WARNING']).
             start_date: Начальная граница временного диапазона (включительно).
             end_date: Конечная граница временного диапазона (включительно).
-            keyword: Подстрока для поиска в сообщении лога (регистронезависимо).
+            keyword: Подстрока для поиска в сообщении лога.
 
         Raises:
             FilterValidationError: Если начальная дата позже конечной.
@@ -37,9 +39,10 @@ class LogFilter:
                 f"Начальная дата ({start_date}) не может быть позже конечной даты ({end_date})"
             )
 
-        self.levels: Optional[Set[str]] = (
+        self.levels: set[str] | None = (
             {lvl.strip().upper() for lvl in levels} if levels else None
         )
+
         self.start_date = start_date
         self.end_date = end_date
         self.keyword = keyword.lower() if keyword else None
@@ -83,6 +86,6 @@ class LogFilter:
             if self.match(entry):
                 yield entry
 
-    def filter_list(self, entries: Iterable[LogEntry]) -> List[LogEntry]:
+    def filter_list(self, entries: Iterable[LogEntry]) -> list[LogEntry]:
         """Возвращает отфильтрованные записи в виде списка."""
         return list(self.filter(entries))

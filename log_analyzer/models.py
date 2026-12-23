@@ -1,27 +1,29 @@
 """Модели данных для анализатора лог-файлов.
 
-Содержит структуры данных (dataclass), представляющие отдельные записи лога
+Содержит структуры данных, представляющие отдельные записи лога
 и агрегированную статистику.
 """
 
-from dataclasses import asdict, dataclass, field
+from __future__ import annotations
+
+from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 
 @dataclass
 class LogEntry:
-    """Представление отдельной структурированной записи лог-файла.
+    """Представление отдельной структурированной записи (строчки) лог-файла.
 
     Атрибуты:
-        timestamp: Дата и время события (если удалось распознать).
-        level: Уровень логирования (например: INFO, WARNING, ERROR, DEBUG).
-        message: Текстовое сообщение лога.
-        raw_line: Исходная строка из файла без изменений.
-        line_number: Номер строки в файле (начиная с 1).
+        timestamp: дата и время события.
+        level: уровень логирования (INFO, WARNING, ERROR, DEBUG).
+        message: текстовое сообщение лога.
+        raw_line: исходная строка из файла без изменений.
+        line_number: номер строки в файле .
     """
 
-    timestamp: Optional[datetime]
+    timestamp: datetime | None
     level: str
     message: str
     raw_line: str
@@ -35,11 +37,11 @@ class LogEntry:
         return ""
 
     def is_error(self) -> bool:
-        """Проверяет, является ли запись ошибкой (ERROR или CRITICAL)."""
+        """Проверяет, является ли запись ошибкой (ERROR / CRITICAL)."""
         return self.level.upper() in {"ERROR", "CRITICAL"}
 
     def is_warning(self) -> bool:
-        """Проверяет, является ли запись предупреждением (WARNING или WARN)."""
+        """Проверяет, является ли запись предупреждением (WARNING / WARN)."""
         return self.level.upper() in {"WARNING", "WARN"}
 
     def to_dict(self) -> dict[str, Any]:
@@ -58,14 +60,14 @@ class LogStats:
     """Агрегированная статистика по результатам анализа лог-файла.
 
     Атрибуты:
-        total_lines: Общее количество обработанных строк в файле.
-        parsed_lines: Количество успешно распознанных строк.
-        failed_lines: Количество строк, не подошедших под формат лога.
-        levels: Словарь с количеством записей по каждому уровню логирования.
-        level_percentages: Словарь с процентной долей каждого уровня.
-        errors: Полный список текстов обнаруженных ошибок.
-        top_errors: Список наиболее частых ошибок в формате (текст, частота).
-        top_warnings: Список наиболее частых предупреждений (текст, частота).
+        total_lines: общее количество обработанных строк в файле.
+        parsed_lines: kоличество успешно распознанных строк.
+        failed_lines: количество строк, не подошедших под формат лога.
+        levels: словарь с количеством записей по каждому уровню логирования.
+        level_percentages: cловарь с процентной долей каждого уровня.
+        errors: полный список текстов обнаруженных ошибок.
+        top_errors: список наиболее частых ошибок в формате.
+        top_warnings: список наиболее частых предупреждений.
         first_timestamp: Временная метка первой распознанной записи.
         last_timestamp: Временная метка последней распознанной записи.
     """
@@ -78,8 +80,8 @@ class LogStats:
     errors: list[str] = field(default_factory=list)
     top_errors: list[tuple[str, int]] = field(default_factory=list)
     top_warnings: list[tuple[str, int]] = field(default_factory=list)
-    first_timestamp: Optional[str] = None
-    last_timestamp: Optional[str] = None
+    first_timestamp: str | None = None
+    last_timestamp: str | None = None
 
     def __contains__(self, key: Any) -> bool:
         """Проверяет наличие поля по имени."""
