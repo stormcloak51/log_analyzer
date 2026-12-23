@@ -59,4 +59,11 @@ venv.bak/
 *.swp
 *.swo
 *~
+
+# Coursework documents and generated reports
+/*.docx
+/report.csv
+/report.json
+/report.md
+/report.txt
 .DS_Store
